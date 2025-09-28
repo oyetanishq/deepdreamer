@@ -25,7 +25,11 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
             throw new Error("Invalid or expired token");
         }
 
-        const { email, fullName, service } = decoded as {
+        const {
+            email,
+            fullName: decodedFullName,
+            service,
+        } = decoded as {
             email: string;
             fullName: string;
             service: "register" | "login";
@@ -40,12 +44,15 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
         );
 
         let userId;
+        let fullName;
 
         if (service === "register") {
             if (existingUser.Item) throw new Error("User already exists");
+            if (decodedFullName.length < 3) throw new Error("Full Name min length should be 3");
 
             // generate UUID
             userId = randomUUID();
+            fullName = decodedFullName;
 
             // create user
             await ddbDocClient.send(
@@ -53,9 +60,10 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
                     TableName: tableName!,
                     Item: {
                         email,
-                        fullName,
+                        fullName: decodedFullName,
                         userId,
                         createdAt: new Date().toISOString(),
+                        watchlist: [[{ symbol: "TATAPOWER.NS" }, { symbol: "GOLDCASE.BO" }], [], [], [], []], // creating watchlist with two initial stocks
                     },
                 }),
             );
@@ -63,6 +71,7 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
             // serivce is login
             if (!existingUser.Item) throw new Error("User not found");
             userId = existingUser.Item.userId;
+            fullName = existingUser.Item.fullName;
         }
 
         // issue access token (30 days)

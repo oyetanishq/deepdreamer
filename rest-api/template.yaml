@@ -1,169 +1,244 @@
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  rest-api
+    rest-api
 
-  Sample SAM Template for rest-api
-  
+    Sample SAM Template for rest-api
+
 # More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
 Globals:
-  Function:
-    Timeout: 3
+    Function:
+        Timeout: 3
 
 Parameters:
-  JwtSecretParameter:
-    Type: String
-  EmailApi:
-    Type: String
-  SenderEmail:
-    Type: String
-  SenderName:
-    Type: String
-  MjApiPublicKey:
-    Type: String
-  MjApiPrivateKey:
-    Type: String
-  Stage:
-    Type: String
-    Default: dev
-    AllowedValues:
-      - dev
-      - prod
+    JwtSecretParameter:
+        Type: String
+    EmailApi:
+        Type: String
+    SenderEmail:
+        Type: String
+    SenderName:
+        Type: String
+    MjApiPublicKey:
+        Type: String
+    MjApiPrivateKey:
+        Type: String
+    Stage:
+        Type: String
+        Default: dev
+        AllowedValues:
+            - dev
+            - prod
 
 Conditions:
-  IsDev: !Equals [!Ref Stage, dev]
-  IsProd: !Equals [!Ref Stage, prod]
+    IsDev: !Equals [!Ref Stage, dev]
+    IsProd: !Equals [!Ref Stage, prod]
 
 Resources:
-  RestApi:
-    Type: AWS::Serverless::Api
-    Properties:
-      StageName: Prod
-      Cors:
-        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
-        AllowHeaders: "'Content-Type,Authorization,X-Amz-Date'"
-        AllowOrigin: !If
-          - IsDev
-          - "'http://localhost:5173'"
-          - "'https://deepdreamer.tanishqsingh.com,https://deepdreamer.vercel.app'"
-      
-  HelloWorldFunction:
-    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
-    Properties:
-      CodeUri: hello-world/
-      Handler: app.lambdaHandler
-      Runtime: nodejs22.x
-      Architectures:
-        - x86_64
-      Events:
-        HelloWorld:
-          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
-          Properties:
-            RestApiId: !Ref RestApi
-            Path: /hello
-            Method: get
-    Metadata: # Manage esbuild properties
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: true
-        Target: "es2020"
-        Sourcemap: true
-        EntryPoints: 
-        - src/app.ts
+    RestApi:
+        Type: AWS::Serverless::Api
+        Properties:
+            StageName: Prod
+            Cors:
+                AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+                AllowHeaders: "'Content-Type,Authorization,X-Amz-Date'"
+                AllowOrigin: "'*'"
 
-  AuthAccountFunction:
-    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
-    Properties:
-      CodeUri: auth/
-      Handler: account-user.lambdaHandler
-      Runtime: nodejs22.x
-      MemorySize: 128
-      Timeout: 100
-      Description: A auth microservice to register.
-      Architectures:
-        - x86_64
-      Events:
-        Auth:
-          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
-          Properties:
-            RestApiId: !Ref RestApi
-            Path: /auth/account
-            Method: POST
-      Policies:
-        # Give Create/Read/Update/Delete Permissions to the SampleTable
-        - DynamoDBCrudPolicy:
-            TableName: !Ref DeepDreamerUserTable
-      Environment:
-        Variables:
-          # Make table name accessible as environment variable from function code during execution
-          DeepDreamerUserTable: !Ref DeepDreamerUserTable
-          JWT_SECRET: !Ref JwtSecretParameter
-          EMAIL_API: !Ref EmailApi
-          EMAIL_SENDER_EMAIL: !Ref SenderEmail
-          EMAIL_SENDER_NAME: !Ref SenderName
-          MJ_APIKEY_PUBLIC: !Ref MjApiPublicKey
-          MJ_APIKEY_PRIVATE: !Ref MjApiPrivateKey
-          STAGE: !Ref Stage
-    Metadata: # Manage esbuild properties
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: true
-        Target: "es2020"
-        Sourcemap: true
-        EntryPoints: 
-        - src/account-user.ts
-      
-  AuthAccountVerifyFunction:
-    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
-    Properties:
-      CodeUri: auth/
-      Handler: account-verify-user.lambdaHandler
-      Runtime: nodejs22.x
-      MemorySize: 128
-      Timeout: 100
-      Description: A auth microservice to verify the token and register the user.
-      Architectures:
-        - x86_64
-      Events:
-        Auth:
-          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
-          Properties:
-            RestApiId: !Ref RestApi
-            Path: /auth/account-verify
-            Method: GET
-      Policies:
-        # Give Create/Read/Update/Delete Permissions to the SampleTable
-        - DynamoDBCrudPolicy:
-            TableName: !Ref DeepDreamerUserTable
-      Environment:
-        Variables:
-          # Make table name accessible as environment variable from function code during execution
-          DeepDreamerUserTable: !Ref DeepDreamerUserTable
-          JWT_SECRET: !Ref JwtSecretParameter
-          STAGE: !Ref Stage
-    Metadata: # Manage esbuild properties
-      BuildMethod: esbuild
-      BuildProperties:
-        Minify: true
-        Target: "es2020"
-        Sourcemap: true
-        EntryPoints: 
-        - src/account-verify-user.ts
+    # health check
+    HelloWorldFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: hello-world/
+            Handler: app.lambdaHandler
+            Runtime: nodejs22.x
+            Architectures:
+                - x86_64
+            Events:
+                HelloWorld:
+                    Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /hello
+                        Method: get
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                EntryPoints:
+                    - src/app.ts
 
-  DeepDreamerUserTable:
-    Type: AWS::Serverless::SimpleTable
-    Properties:
-      PrimaryKey:
-        Name: email
-        Type: String
-      ProvisionedThroughput:
-        ReadCapacityUnits: 2
-        WriteCapacityUnits: 2
+    # auth services
+    AuthAccountFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: auth/
+            Handler: account-user.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A auth microservice to register.
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /auth/account
+                        Method: POST
+            Policies:
+                # Give Create/Read/Update/Delete Permissions to the SampleTable
+                - DynamoDBCrudPolicy:
+                      TableName: !Ref DeepDreamerUserTable
+            Environment:
+                Variables:
+                    # Make table name accessible as environment variable from function code during execution
+                    DeepDreamerUserTable: !Ref DeepDreamerUserTable
+                    JWT_SECRET: !Ref JwtSecretParameter
+                    EMAIL_API: !Ref EmailApi
+                    EMAIL_SENDER_EMAIL: !Ref SenderEmail
+                    EMAIL_SENDER_NAME: !Ref SenderName
+                    MJ_APIKEY_PUBLIC: !Ref MjApiPublicKey
+                    MJ_APIKEY_PRIVATE: !Ref MjApiPrivateKey
+                    STAGE: !Ref Stage
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                EntryPoints:
+                    - src/account-user.ts
+
+    AuthAccountVerifyFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: auth/
+            Handler: account-verify-user.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A auth microservice to verify the token and register the user.
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /auth/account-verify
+                        Method: GET
+            Policies:
+                # Give Create/Read/Update/Delete Permissions to the SampleTable
+                - DynamoDBCrudPolicy:
+                      TableName: !Ref DeepDreamerUserTable
+            Environment:
+                Variables:
+                    # Make table name accessible as environment variable from function code during execution
+                    DeepDreamerUserTable: !Ref DeepDreamerUserTable
+                    JWT_SECRET: !Ref JwtSecretParameter
+                    STAGE: !Ref Stage
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                EntryPoints:
+                    - src/account-verify-user.ts
+
+    # watchlist services
+    WatchListFetchFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: watchlist/
+            Handler: get-watchlist.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A microservice to fetch watchlist of a given user.
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /watchlist/
+                        Method: GET
+            Policies:
+                # Give Create/Read/Update/Delete Permissions to the SampleTable
+                - DynamoDBCrudPolicy:
+                      TableName: !Ref DeepDreamerUserTable
+            Environment:
+                Variables:
+                    # Make table name accessible as environment variable from function code during execution
+                    DeepDreamerUserTable: !Ref DeepDreamerUserTable
+                    JWT_SECRET: !Ref JwtSecretParameter
+                    STAGE: !Ref Stage
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                EntryPoints:
+                    - src/get-watchlist.ts
+
+    WatchListUpdateFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: watchlist/
+            Handler: update-watchlist.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A microservice to update user watchlist.
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /watchlist/
+                        Method: PUT
+            Policies:
+                # Give Create/Read/Update/Delete Permissions to the SampleTable
+                - DynamoDBCrudPolicy:
+                      TableName: !Ref DeepDreamerUserTable
+            Environment:
+                Variables:
+                    # Make table name accessible as environment variable from function code during execution
+                    DeepDreamerUserTable: !Ref DeepDreamerUserTable
+                    JWT_SECRET: !Ref JwtSecretParameter
+                    STAGE: !Ref Stage
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                EntryPoints:
+                    - src/update-watchlist.ts
+
+    # dynamo db table
+    DeepDreamerUserTable:
+        Type: AWS::Serverless::SimpleTable
+        Properties:
+            PrimaryKey:
+                Name: email
+                Type: String
+            ProvisionedThroughput:
+                ReadCapacityUnits: 2
+                WriteCapacityUnits: 2
 
 Outputs:
-  # ServerlessRestApi is an implicit API created out of Events key under Serverless::Function
-  # Find out more about other implicit resources you can reference within SAM
-  # https://github.com/awslabs/serverless-application-model/blob/master/docs/internals/generated_resources.rst#api
-  RestEndPoint:
-    Description: "API Gateway endpoint URL for Prod stage for Hello World function"
-    Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"
+    # ServerlessRestApi is an implicit API created out of Events key under Serverless::Function
+    # Find out more about other implicit resources you can reference within SAM
+    # https://github.com/awslabs/serverless-application-model/blob/master/docs/internals/generated_resources.rst#api
+    RestEndPoint:
+        Description: "API Gateway endpoint URL for Prod stage for Hello World function"
+        Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"

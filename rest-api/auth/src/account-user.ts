@@ -21,7 +21,7 @@ const EMAIL_SENDER_NAME = process.env.EMAIL_SENDER_NAME;
 
 const userSchema = z.object({
     email: z.email(),
-    fullName: z.string().min(1),
+    fullName: z.string(),
     service: z.enum(["register", "login"]),
 });
 
