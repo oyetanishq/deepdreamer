@@ -8,10 +8,10 @@
         "types": ["vite/client"],
         "skipLibCheck": true,
 
+        "baseUrl": ".",
         "paths": {
             "@/*": ["src/*"]
         },
-        "baseUrl": ".",
 
         /* Bundler mode */
         "moduleResolution": "bundler",
