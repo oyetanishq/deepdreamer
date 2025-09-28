@@ -70,6 +70,10 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
 
         return {
             statusCode: 201,
+            headers: {
+                "Access-Control-Allow-Origin": "*",
+                "Content-Type": "application/json",
+            },
             body: JSON.stringify({
                 message: `User: ${userId} ${service === "register" ? "created" : "logged"}`,
                 accessToken,
@@ -79,6 +83,10 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
         console.log(err);
         return {
             statusCode: 500,
+            headers: {
+                "Access-Control-Allow-Origin": "*",
+                "Content-Type": "application/json",
+            },
             body: JSON.stringify({ error: (err as Error).message }),
         };
     }

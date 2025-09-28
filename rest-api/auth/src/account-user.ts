@@ -161,7 +161,9 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
         }
 
         const token = jwt.sign({ email, fullName, service }, jwtSecret!, { expiresIn: "15m" });
-        const verification_link = `https://deepdreamer.tanishqsingh.com/account/verification?token=${token}`;
+        const verification_link = `${
+            stage === "prod" ? "https://deepdreamer.tanishqsingh.com" : "http://localhost:5173"
+        }/account-verification/${token}`;
 
         if (stage === "prod") {
             // send mail
@@ -200,6 +202,10 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
 
         return {
             statusCode: 200,
+            headers: {
+                "Access-Control-Allow-Origin": "*",
+                "Content-Type": "application/json",
+            },
             body: JSON.stringify({ message: "mail sent" }),
         };
     } catch (err) {
@@ -207,6 +213,10 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
 
         return {
             statusCode: 500,
+            headers: {
+                "Access-Control-Allow-Origin": "*",
+                "Content-Type": "application/json",
+            },
             body: JSON.stringify({ error: (err as Error).message }),
         };
     }

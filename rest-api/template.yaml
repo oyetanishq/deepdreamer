@@ -10,7 +10,43 @@ Globals:
   Function:
     Timeout: 3
 
+Parameters:
+  JwtSecretParameter:
+    Type: String
+  EmailApi:
+    Type: String
+  SenderEmail:
+    Type: String
+  SenderName:
+    Type: String
+  MjApiPublicKey:
+    Type: String
+  MjApiPrivateKey:
+    Type: String
+  Stage:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - prod
+
+Conditions:
+  IsDev: !Equals [!Ref Stage, dev]
+  IsProd: !Equals [!Ref Stage, prod]
+
 Resources:
+  RestApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      Cors:
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization,X-Amz-Date'"
+        AllowOrigin: !If
+          - IsDev
+          - "'http://localhost:5173'"
+          - "'https://deepdreamer.tanishqsingh.com,https://deepdreamer.vercel.app'"
+      
   HelloWorldFunction:
     Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
     Properties:
@@ -23,6 +59,7 @@ Resources:
         HelloWorld:
           Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
           Properties:
+            RestApiId: !Ref RestApi
             Path: /hello
             Method: get
     Metadata: # Manage esbuild properties
@@ -49,6 +86,7 @@ Resources:
         Auth:
           Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
           Properties:
+            RestApiId: !Ref RestApi
             Path: /auth/account
             Method: POST
       Policies:
@@ -90,6 +128,7 @@ Resources:
         Auth:
           Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
           Properties:
+            RestApiId: !Ref RestApi
             Path: /auth/account-verify
             Method: GET
       Policies:
@@ -127,24 +166,4 @@ Outputs:
   # https://github.com/awslabs/serverless-application-model/blob/master/docs/internals/generated_resources.rst#api
   RestEndPoint:
     Description: "API Gateway endpoint URL for Prod stage for Hello World function"
-    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"
-  
-Parameters:
-  JwtSecretParameter:
-    Type: String
-  EmailApi:
-    Type: String
-  SenderEmail:
-    Type: String
-  SenderName:
-    Type: String
-  MjApiPublicKey:
-    Type: String
-  MjApiPrivateKey:
-    Type: String
-  Stage:
-    Type: String
-    Default: dev
-    AllowedValues:
-      - dev
-      - prod
+    Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"
