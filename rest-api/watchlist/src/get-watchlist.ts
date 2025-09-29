@@ -1,6 +1,7 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand } from "@aws-sdk/lib-dynamodb";
+import yahooFinance from "yahoo-finance2";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
 
@@ -15,6 +16,27 @@ const jwtSecret = process.env.JWT_SECRET;
 const tokenPayloadSchema = z.object({
     email: z.email("Invalid email format in token"),
 });
+
+interface StockDetails {
+    symbol: string;
+    shortName: string;
+    exchangeName: string;
+    regularMarketPrice: number;
+    regularMarketChange: number;
+    regularMarketChangePercent: number;
+}
+
+// The final structure you want to return
+interface WatchListProps {
+    lists: StockDetails[][];
+}
+
+// The expected input structure (price is not yet present)
+interface WatchListInput {
+    lists: {
+        symbol: string;
+    }[][];
+}
 
 export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
@@ -57,6 +79,47 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
             };
         }
 
+        const lists = (Item.watchlist ?? []) as WatchListInput["lists"];
+        const allSymbols = lists.flat().map((item) => item.symbol);
+        const uniqueSymbols = [...new Set(allSymbols)];
+
+        if (uniqueSymbols.length === 0)
+            return {
+                statusCode: 200,
+                headers: {
+                    "Access-Control-Allow-Origin": "*",
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    watchlist: [],
+                }),
+            };
+
+        const quotes = await yahooFinance.quote(uniqueSymbols);
+        const stockMap = new Map<string, StockDetails>();
+        for (const quote of quotes)
+            if (quote.regularMarketPrice)
+                stockMap.set(quote.symbol, {
+                    exchangeName: quote.fullExchangeName,
+                    regularMarketChange: quote.regularMarketChange || 0,
+                    regularMarketChangePercent: quote.regularMarketChangePercent || 0,
+                    regularMarketPrice: quote.regularMarketPrice,
+                    shortName: quote.shortName || "",
+                    symbol: quote.symbol,
+                });
+
+        const updatedLists: WatchListProps["lists"] = lists.map(
+            (list) =>
+                list.map((item) => ({
+                    symbol: item.symbol,
+                    exchangeName: stockMap.get(item.symbol)?.exchangeName,
+                    regularMarketChange: stockMap.get(item.symbol)?.regularMarketChange,
+                    regularMarketChangePercent: stockMap.get(item.symbol)?.regularMarketChangePercent,
+                    regularMarketPrice: stockMap.get(item.symbol)?.regularMarketPrice,
+                    shortName: stockMap.get(item.symbol)?.shortName,
+                })) as StockDetails[],
+        );
+
         // 6. Return the watchlist successfully
         return {
             statusCode: 200,
@@ -65,7 +128,7 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                watchlist: Item.watchlist,
+                watchlist: updatedLists,
             }),
         };
     } catch (err: any) {

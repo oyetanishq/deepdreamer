@@ -35,6 +35,15 @@ Conditions:
     IsProd: !Equals [!Ref Stage, prod]
 
 Resources:
+    YahooFinanceDepsLayer:
+      Type: AWS::Serverless::LayerVersion
+      Properties:
+        LayerName: yahoo-finance
+        ContentUri: layers/yahoo-finance
+        CompatibleRuntimes:
+          - nodejs22.x
+        RetentionPolicy: Delete
+
     RestApi:
         Type: AWS::Serverless::Api
         Properties:
@@ -159,6 +168,8 @@ Resources:
             MemorySize: 128
             Timeout: 100
             Description: A microservice to fetch watchlist of a given user.
+            Layers:
+                - !Ref YahooFinanceDepsLayer
             Architectures:
                 - x86_64
             Events:
@@ -174,7 +185,6 @@ Resources:
                       TableName: !Ref DeepDreamerUserTable
             Environment:
                 Variables:
-                    # Make table name accessible as environment variable from function code during execution
                     DeepDreamerUserTable: !Ref DeepDreamerUserTable
                     JWT_SECRET: !Ref JwtSecretParameter
                     STAGE: !Ref Stage
@@ -184,6 +194,8 @@ Resources:
                 Minify: true
                 Target: "es2020"
                 Sourcemap: true
+                External:
+                    - yahoo-finance2
                 EntryPoints:
                     - src/get-watchlist.ts
 

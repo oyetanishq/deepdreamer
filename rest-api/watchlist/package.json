@@ -17,6 +17,7 @@
         "@aws-sdk/lib-dynamodb": "^3.896.0",
         "esbuild": "^0.14.14",
         "jsonwebtoken": "^9.0.2",
+        "yahoo-finance2": "^2.13.3",
         "zod": "^4.1.11"
     },
     "devDependencies": {
