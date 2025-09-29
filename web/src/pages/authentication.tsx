@@ -30,7 +30,7 @@ export default function Authentication() {
                 body: JSON.stringify({
                     service: isLogin ? "login" : "register",
                     email,
-                    fullName: isLogin ? "random-text" : fullName,
+                    fullName,
                 }),
             })
                 .then((res) => res.json())
@@ -99,7 +99,7 @@ export default function Authentication() {
                                 </div>
                                 <div>
                                     <button
-                                        className="w-full h-14 flex justify-center items-center bg-primary text-dark-green border-2 border-background-dark py-3 px-4 text-xl uppercase cursor-pointer shadow-retro-hover transition-all duration-100 ease-in-out hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-retro active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0px_0px_0px_#00000040]"
+                                        className="w-full h-14 flex justify-center items-center bg-retro-green text-dark-green border-2 border-background-dark py-3 px-4 text-xl uppercase cursor-pointer shadow-retro-hover transition-all duration-100 ease-in-out hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-retro active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0px_0px_0px_#00000040]"
                                         type="submit"
                                     >
                                         {isLoading ? <Loader className="size-5 animate-spin" /> : "Access Account"}
@@ -141,7 +141,7 @@ export default function Authentication() {
                                 </div>
                                 <div>
                                     <button
-                                        className="w-full h-14 flex justify-center items-center bg-primary text-dark-green border-2 border-background-dark py-3 px-4 text-xl uppercase cursor-pointer shadow-retro-hover transition-all duration-100 ease-in-out hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-retro active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0px_0px_0px_#00000040]"
+                                        className="w-full h-14 flex justify-center items-center bg-retro-green text-dark-green border-2 border-background-dark py-3 px-4 text-xl uppercase cursor-pointer shadow-retro-hover transition-all duration-100 ease-in-out hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-retro active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0px_0px_0px_#00000040]"
                                         type="submit"
                                     >
                                         {isLoading ? <Loader className="size-5 animate-spin" /> : "Create Account"}
