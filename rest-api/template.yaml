@@ -354,6 +354,87 @@ Resources:
                 EntryPoints:
                     - src/get-data.ts
 
+    # trade services
+    FetchTradeFunction:
+        Type: AWS::Serverless::Function
+        Properties:
+            CodeUri: trade/
+            Handler: get-trade.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A microservice to fetch historical data of a token
+            Layers:
+                - !Ref YahooFinanceDepsLayer
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /trade/
+                        Method: GET
+            Policies:
+                # Give Create/Read/Update/Delete Permissions to the SampleTable
+                - DynamoDBCrudPolicy:
+                      TableName: !Ref DeepDreamerUserTable
+            Environment:
+                Variables:
+                    DeepDreamerUserTable: !Ref DeepDreamerUserTable
+                    JWT_SECRET: !Ref JwtSecretParameter
+                    STAGE: !Ref Stage
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                External:
+                    - yahoo-finance2
+                EntryPoints:
+                    - src/get-trade.ts
+
+    ExecuteTradeFunction:
+        Type: AWS::Serverless::Function
+        Properties:
+            CodeUri: trade/
+            Handler: execute-trade.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A microservice to fetch historical data of a token
+            Layers:
+                - !Ref YahooFinanceDepsLayer
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /trade/
+                        Method: PUT
+            Policies:
+                # Give Create/Read/Update/Delete Permissions to the SampleTable
+                - DynamoDBCrudPolicy:
+                      TableName: !Ref DeepDreamerUserTable
+            Environment:
+                Variables:
+                    DeepDreamerUserTable: !Ref DeepDreamerUserTable
+                    JWT_SECRET: !Ref JwtSecretParameter
+                    STAGE: !Ref Stage
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                External:
+                    - yahoo-finance2
+                EntryPoints:
+                    - src/execute-trade.ts
+
     # dynamo db table
     DeepDreamerUserTable:
         Type: AWS::Serverless::SimpleTable
