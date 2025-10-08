@@ -1,0 +1,43 @@
+{
+    "AuthAccountFunction": {
+        "DeepDreamerUserTable": "",
+        "JwtSecretParameter": "",
+        "EmailApi": "",
+        "SenderEmail": "deepdreamer@mail.tanishqsingh.com",
+        "SenderName": "Deep Dreamer",
+        "MjApiPublicKey": "",
+        "MjApiPrivateKey": ""
+    },
+    "AuthAccountVerifyFunction": {
+        "DeepDreamerUserTable": "",
+        "JwtSecretParameter": ""
+    },
+    "AuthGoogleRedirectFunction": {
+        "GoogleClientId": "",
+        "GoogleClientSecret": "",
+        "GoogleRedirectUrl": ""
+    },
+    "AuthGoogleCallbackFunction": {
+        "DeepDreamerUserTable": "",
+        "JwtSecretParameter": "",
+        "GoogleClientId": "",
+        "GoogleClientSecret": "",
+        "GoogleRedirectUrl": ""
+    },
+    "WatchListFetchFunction": {
+        "DeepDreamerUserTable": "",
+        "JwtSecretParameter": ""
+    },
+    "WatchListUpdateFunction": {
+        "DeepDreamerUserTable": "",
+        "JwtSecretParameter": ""
+    },
+    "FetchTradeFunction": {
+        "DeepDreamerUserTable": "",
+        "JwtSecretParameter": ""
+    },
+    "ExecuteTradeFunction": {
+        "DeepDreamerUserTable": "",
+        "JwtSecretParameter": ""
+    }
+}
