@@ -3,6 +3,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand } from "@aws-sdk/lib-dynamodb";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
+import yahooFinance from "yahoo-finance2";
 
 const client = new DynamoDBClient({});
 const ddbDocClient = DynamoDBDocumentClient.from(client);
@@ -13,6 +14,20 @@ const jwtSecret = process.env.JWT_SECRET;
 const tokenPayloadSchema = z.object({
     email: z.email("Invalid email format in token"),
 });
+
+interface Position {
+    positionId: string;
+    symbol: string;
+    orderType: "ims" | "regular";
+    action: "buy" | "sell";
+    quantity: number;
+    price: number;
+    status: "open" | "closed";
+    timestamp: string;
+    closePrice?: number;
+    pnl?: number;
+    currentPrice?: number;
+}
 
 export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
@@ -40,8 +55,26 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
             }),
         );
 
-        const positions = userData.Item?.positions ?? [];
+        const positions: Position[] = userData.Item?.positions ?? [];
         const balance: number = userData.Item?.balance ?? 0;
+
+        // ---- Fetch current prices for open positions ----
+        const openPositions = positions.filter((pos) => pos.status === "open");
+
+        if (openPositions.length > 0) {
+            const pricePromises = openPositions.map(async (pos) => {
+                try {
+                    const quote = await yahooFinance.quote(pos.symbol);
+                    pos.currentPrice = quote?.regularMarketPrice ?? 0;
+                } catch (err) {
+                    console.error(`Failed to fetch price for ${pos.symbol}:`, err);
+                    pos.currentPrice = 0;
+                }
+                return pos;
+            });
+
+            await Promise.all(pricePromises);
+        }
 
         // ---- Sort by timestamp DESC ----
         positions.sort((a: any, b: any) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());

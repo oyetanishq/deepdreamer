@@ -34,6 +34,7 @@ interface Position {
     timestamp: string;
     closePrice?: number;
     pnl?: number;
+    currentPrice?: number;
 }
 
 export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
