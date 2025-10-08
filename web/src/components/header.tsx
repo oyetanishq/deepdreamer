@@ -29,6 +29,9 @@ export default function Header() {
                     <Link className="text-lg font-medium text-dark-green transition-colors hover:text-retro-green" to="/backtest">
                         Backtest
                     </Link>
+                    <Link className="text-lg font-medium text-dark-green transition-colors hover:text-retro-green" to="/order-history">
+                        Order History
+                    </Link>
                     <Link className="text-lg font-medium text-dark-green transition-colors hover:text-retro-green" to="/trade">
                         Trade
                     </Link>
@@ -63,6 +66,9 @@ export default function Header() {
                     </Link>
                     <Link className="text-lg font-medium text-dark-green transition-colors hover:text-retro-green" to="/backtest">
                         Backtest
+                    </Link>
+                    <Link className="text-lg font-medium text-dark-green transition-colors hover:text-retro-green" to="/order-history">
+                        Order History
                     </Link>
                     <Link className="text-lg font-medium text-dark-green transition-colors hover:text-retro-green" to="/trade">
                         Trade

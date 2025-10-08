@@ -14,13 +14,14 @@ import GoogleVerification from "@/pages/authentication/google-verification";
 
 // dashboard
 import Dashboard from "@/pages/dashboard";
+import OrderHistory from "@/pages/order-history";
 
 // trade
 import Trade from "@/pages/trade";
 
 // utils
 import { ProtectedRoute } from "@/components/protected";
-import NotFound from "./pages/not-found";
+import NotFound from "@/pages/not-found";
 
 const App = () => {
     return (
@@ -37,6 +38,7 @@ const App = () => {
 
                     {/* your account dashboard */}
                     <Route path="/dashboard" element={<ProtectedRoute children={<Dashboard />} />} />
+                    <Route path="/order-history" element={<ProtectedRoute children={<OrderHistory />} />} />
 
                     {/* trade */}
                     <Route path="/trade" element={<ProtectedRoute children={<Trade />} />} />
