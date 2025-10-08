@@ -17,7 +17,7 @@ export default function WatchList() {
     useEffect(() => {
         const interval = setInterval(() => {
             fetchWatchlist(token!);
-        }, 10000);
+        }, 20 * 1000); // update every 20 sec
 
         return () => clearInterval(interval);
     }, [watchlist]);

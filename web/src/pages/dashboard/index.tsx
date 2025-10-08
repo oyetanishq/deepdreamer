@@ -1,4 +1,4 @@
-import WatchList from "@/components/watchlist";
+import WatchList from "@/pages/dashboard/watchlist";
 import { useAuthStore } from "@/store/user";
 import { Noise } from "@/components/noise";
 import Header from "@/components/header";
