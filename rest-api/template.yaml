@@ -35,10 +35,6 @@ Parameters:
             - dev
             - prod
 
-Conditions:
-    IsDev: !Equals [!Ref Stage, dev]
-    IsProd: !Equals [!Ref Stage, prod]
-
 Resources:
     BcryptDepsLayer:
         Type: AWS::Serverless::LayerVersion
@@ -326,6 +322,38 @@ Resources:
                 EntryPoints:
                     - src/update-watchlist.ts
 
+    # historical data
+    HistoricalDataFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: historical-data/
+            Handler: get-data.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A microservice to fetch historical data of a token
+            Layers:
+                - !Ref YahooFinanceDepsLayer
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /historical-data/
+                        Method: GET
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                External:
+                    - yahoo-finance2
+                EntryPoints:
+                    - src/get-data.ts
+
     # dynamo db table
     DeepDreamerUserTable:
         Type: AWS::Serverless::SimpleTable
@@ -338,9 +366,6 @@ Resources:
                 WriteCapacityUnits: 2
 
 Outputs:
-    # ServerlessRestApi is an implicit API created out of Events key under Serverless::Function
-    # Find out more about other implicit resources you can reference within SAM
-    # https://github.com/awslabs/serverless-application-model/blob/master/docs/internals/generated_resources.rst#api
     RestEndPoint:
-        Description: "API Gateway endpoint URL for Prod stage for Hello World function"
-        Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/"
+        Description: "API Gateway endpoint URL for Prod stage for deepdreamer microservices"
+        Value: !Sub "https://${RestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod"
