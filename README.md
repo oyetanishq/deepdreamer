@@ -2,8 +2,8 @@
 
 <img width="1566" height="1018" alt="image" src="https://github.com/user-attachments/assets/d11605b0-a11c-493e-a374-31449e8e5d76" />
 
-checkout here: [deepdreamer.tanishqsingh.com](https://deepdreamer.tanishqsingh.com)
-youtube demo: [https://youtu.be/rHphx3ijfcI](https://youtu.be/rHphx3ijfcI)
+- checkout here: [deepdreamer.tanishqsingh.com](https://deepdreamer.tanishqsingh.com)
+- youtube demo: [https://youtu.be/rHphx3ijfcI](https://youtu.be/rHphx3ijfcI)
 
 ### What can you do?
 - create multiple watchlist, each tracking multiple stocks
