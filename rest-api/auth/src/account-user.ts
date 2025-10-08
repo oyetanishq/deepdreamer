@@ -2,6 +2,7 @@ import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand } from "@aws-sdk/lib-dynamodb";
 import { z } from "zod";
+import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 const client = new DynamoDBClient({});
@@ -19,11 +20,19 @@ const EMAIL_API = process.env.EMAIL_API;
 const EMAIL_SENDER_EMAIL = process.env.EMAIL_SENDER_EMAIL;
 const EMAIL_SENDER_NAME = process.env.EMAIL_SENDER_NAME;
 
-const userSchema = z.object({
-    email: z.email(),
-    fullName: z.string(),
-    service: z.enum(["register", "login"]),
-});
+const userSchema = z.discriminatedUnion("service", [
+    z.object({
+        service: z.literal("register"),
+        email: z.email(),
+        fullName: z.string().min(1, "Full name required"),
+        password: z.string().min(6, "Password too short"),
+    }),
+    z.object({
+        service: z.literal("login"),
+        email: z.email(),
+        password: z.string().min(6, "Password too short"),
+    }),
+]);
 
 const AccountEmailTemplate = (
     verification_link: string,
@@ -135,16 +144,57 @@ const AccountEmailTemplate = (
 </html>
 `;
 
+const sendMail = async (
+    email: string,
+    fullName: string,
+    service: z.infer<typeof userSchema>["service"],
+    verification_link: string,
+) => {
+    if (stage !== "prod") {
+        console.log(verification_link);
+        return;
+    }
+
+    // send mail
+    await fetch(EMAIL_API!, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: "Basic " + Buffer.from(`${MJ_APIKEY_PUBLIC}:${MJ_APIKEY_PRIVATE}`).toString("base64"),
+        },
+        body: JSON.stringify({
+            Messages: [
+                {
+                    From: {
+                        Email: EMAIL_SENDER_EMAIL,
+                        Name: EMAIL_SENDER_NAME,
+                    },
+                    To: [
+                        {
+                            Email: email,
+                            Name: fullName,
+                        },
+                    ],
+                    Subject: `${service === "register" ? "Verify" : "Login"} your DeepDreamer account`,
+                    HTMLPart: AccountEmailTemplate(verification_link, fullName, service),
+                },
+            ],
+        }),
+    })
+        .then((res) => res.json())
+        .then((res) => {
+            if (!("Messages" in res && res["Messages"][0]["Status"] == "success")) throw new Error("Email not sent");
+        });
+};
+
 export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
-        if (event.httpMethod !== "POST")
-            throw new Error(`postMethod only accepts POST method, you tried: ${event.httpMethod} method.`);
-
+        if (event.httpMethod !== "POST")throw new Error("only accepts POST method");
         if (!event.body) throw new Error("Missing request body");
 
         // parse and validate body
         const parsedBody = userSchema.parse(JSON.parse(event.body));
-        const { email, fullName, service } = parsedBody;
+        const { email, service } = parsedBody;
 
         // check if user already exists
         const existingUser = await ddbDocClient.send(
@@ -156,58 +206,40 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
 
         if (service === "register") {
             if (existingUser.Item) throw new Error("User already exists");
+
+            const { email, fullName, password } = parsedBody;
+            const hashedPassword = await bcrypt.hash(password, 10);
+
+            const token = jwt.sign({ email, fullName, password: hashedPassword }, jwtSecret!, { expiresIn: "15m" });
+            const verification_link = `${stage === "prod" ? "https://deepdreamer.tanishqsingh.com" : "http://localhost:5173"}/account-verification/${token}`;
+
+            await sendMail(email, fullName, "register", verification_link);
+
+            return {
+                statusCode: 200,
+                headers: {
+                    "Access-Control-Allow-Origin": "*",
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ message: "mail sent" }),
+            };
         } else {
             if (!existingUser.Item) throw new Error("User not found");
-        }
 
-        const token = jwt.sign({ email, fullName, service }, jwtSecret!, { expiresIn: "15m" });
-        const verification_link = `${
-            stage === "prod" ? "https://deepdreamer.tanishqsingh.com" : "http://localhost:5173"
-        }/account-verification/${token}`;
+            const { email, password } = parsedBody;
+            const match = await bcrypt.compare(password, existingUser.Item.password);
+            if (!match) throw new Error("Incorrect email or password");
 
-        if (stage === "prod") {
-            // send mail
-            await fetch(EMAIL_API!, {
-                method: "POST",
+            const accessToken = jwt.sign({ email, fullName: existingUser.Item.fullName }, jwtSecret!, { expiresIn: "30d" });
+            return {
+                statusCode: 200,
                 headers: {
+                    "Access-Control-Allow-Origin": "*",
                     "Content-Type": "application/json",
-                    Authorization:
-                        "Basic " + Buffer.from(`${MJ_APIKEY_PUBLIC}:${MJ_APIKEY_PRIVATE}`).toString("base64"),
                 },
-                body: JSON.stringify({
-                    Messages: [
-                        {
-                            From: {
-                                Email: EMAIL_SENDER_EMAIL,
-                                Name: EMAIL_SENDER_NAME,
-                            },
-                            To: [
-                                {
-                                    Email: email,
-                                    Name: fullName,
-                                },
-                            ],
-                            Subject: `${service === "register" ? "Verify" : "Login"} your DeepDreamers account`,
-                            HTMLPart: AccountEmailTemplate(verification_link, fullName, service),
-                        },
-                    ],
-                }),
-            })
-                .then((res) => res.json())
-                .then((res) => {
-                    if (!("Messages" in res && res["Messages"][0]["Status"] == "success"))
-                        throw new Error("Email not sent");
-                });
-        } else console.log(verification_link);
-
-        return {
-            statusCode: 200,
-            headers: {
-                "Access-Control-Allow-Origin": "*",
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ message: "mail sent" }),
-        };
+                body: JSON.stringify({ message: "user logged in", accessToken }),
+            };
+        }
     } catch (err) {
         console.log(err);
 

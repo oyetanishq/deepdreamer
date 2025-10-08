@@ -3,9 +3,8 @@ Transform: AWS::Serverless-2016-10-31
 Description: >
     rest-api
 
-    Sample SAM Template for rest-api
+    for deep-dreamer backend
 
-# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
 Globals:
     Function:
         Timeout: 3
@@ -23,6 +22,12 @@ Parameters:
         Type: String
     MjApiPrivateKey:
         Type: String
+    GoogleClientId:
+        Type: String
+    GoogleClientSecret:
+        Type: String
+    GoogleRedirectUrl:
+        Type: String
     Stage:
         Type: String
         Default: dev
@@ -35,6 +40,15 @@ Conditions:
     IsProd: !Equals [!Ref Stage, prod]
 
 Resources:
+    BcryptDepsLayer:
+        Type: AWS::Serverless::LayerVersion
+        Properties:
+            LayerName: bcrypt
+            ContentUri: layers/bcrypt
+            CompatibleRuntimes:
+                - nodejs22.x
+            RetentionPolicy: Delete
+
     YahooFinanceDepsLayer:
       Type: AWS::Serverless::LayerVersion
       Properties:
@@ -78,7 +92,7 @@ Resources:
                 EntryPoints:
                     - src/app.ts
 
-    # auth services
+    # auth services (email and password)
     AuthAccountFunction:
         Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
         Properties:
@@ -88,22 +102,22 @@ Resources:
             MemorySize: 128
             Timeout: 100
             Description: A auth microservice to register.
+            Layers:
+                - !Ref BcryptDepsLayer
             Architectures:
                 - x86_64
             Events:
                 Auth:
-                    Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+                    Type: Api
                     Properties:
                         RestApiId: !Ref RestApi
                         Path: /auth/account
                         Method: POST
             Policies:
-                # Give Create/Read/Update/Delete Permissions to the SampleTable
                 - DynamoDBCrudPolicy:
                       TableName: !Ref DeepDreamerUserTable
             Environment:
                 Variables:
-                    # Make table name accessible as environment variable from function code during execution
                     DeepDreamerUserTable: !Ref DeepDreamerUserTable
                     JWT_SECRET: !Ref JwtSecretParameter
                     EMAIL_API: !Ref EmailApi
@@ -118,6 +132,8 @@ Resources:
                 Minify: true
                 Target: "es2020"
                 Sourcemap: true
+                External:
+                    - bcrypt
                 EntryPoints:
                     - src/account-user.ts
 
@@ -157,6 +173,80 @@ Resources:
                 Sourcemap: true
                 EntryPoints:
                     - src/account-verify-user.ts
+
+    # auth service (google)
+    AuthGoogleRedirectFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: auth/
+            Handler: google-redirect.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A auth microservice to verify the token and register the user.
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /auth/account/google
+                        Method: GET
+            Environment:
+                Variables:
+                    STAGE: !Ref Stage
+                    GoogleClientId: !Ref GoogleClientId
+                    GoogleClientSecret: !Ref GoogleClientSecret
+                    GoogleRedirectUrl: !Ref GoogleRedirectUrl
+
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                EntryPoints:
+                    - src/google-redirect.ts 
+
+    AuthGoogleCallbackFunction:
+        Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+        Properties:
+            CodeUri: auth/
+            Handler: google-callback.lambdaHandler
+            Runtime: nodejs22.x
+            MemorySize: 128
+            Timeout: 100
+            Description: A auth microservice to verify the token and register the user.
+            Architectures:
+                - x86_64
+            Events:
+                Auth:
+                    Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+                    Properties:
+                        RestApiId: !Ref RestApi
+                        Path: /auth/account/google/callback
+                        Method: GET
+            Policies:
+                - DynamoDBCrudPolicy:
+                      TableName: !Ref DeepDreamerUserTable
+            Environment:
+                Variables:
+                    DeepDreamerUserTable: !Ref DeepDreamerUserTable
+                    JWT_SECRET: !Ref JwtSecretParameter
+                    STAGE: !Ref Stage
+                    GoogleClientId: !Ref GoogleClientId
+                    GoogleClientSecret: !Ref GoogleClientSecret
+                    GoogleRedirectUrl: !Ref GoogleRedirectUrl
+
+        Metadata: # Manage esbuild properties
+            BuildMethod: esbuild
+            BuildProperties:
+                Minify: true
+                Target: "es2020"
+                Sourcemap: true
+                EntryPoints:
+                    - src/google-callback.ts
 
     # watchlist services
     WatchListFetchFunction:

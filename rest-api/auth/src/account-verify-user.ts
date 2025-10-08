@@ -25,14 +25,10 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
             throw new Error("Invalid or expired token");
         }
 
-        const {
-            email,
-            fullName: decodedFullName,
-            service,
-        } = decoded as {
+        const { email, fullName, password } = decoded as {
             email: string;
             fullName: string;
-            service: "register" | "login";
+            password: string;
         };
 
         // check if user exists
@@ -43,50 +39,31 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
             }),
         );
 
-        let userId;
-        let fullName;
+        if (existingUser.Item) throw new Error("User already exists");
 
-        if (service === "register") {
-            if (existingUser.Item) throw new Error("User already exists");
-            if (decodedFullName.length < 3) throw new Error("Full Name min length should be 3");
-
-            // generate UUID
-            userId = randomUUID();
-            fullName = decodedFullName;
-
-            // create user
-            await ddbDocClient.send(
-                new PutCommand({
-                    TableName: tableName!,
-                    Item: {
-                        email,
-                        fullName: decodedFullName,
-                        userId,
-                        createdAt: new Date().toISOString(),
-                        watchlist: [[{ symbol: "TATAPOWER.NS" }, { symbol: "GOLDCASE.BO" }], [], [], [], []], // creating watchlist with two initial stocks
-                    },
-                }),
-            );
-        } else {
-            // serivce is login
-            if (!existingUser.Item) throw new Error("User not found");
-            userId = existingUser.Item.userId;
-            fullName = existingUser.Item.fullName;
-        }
+        // create user
+        await ddbDocClient.send(
+            new PutCommand({
+                TableName: tableName!,
+                Item: {
+                    email,
+                    fullName,
+                    password, // this is hashed password
+                    createdAt: new Date().toISOString(),
+                    watchlist: [[{ symbol: "TATAPOWER.NS" }, { symbol: "GOLDCASE.BO" }], [], [], [], []], // creating watchlist with two initial stocks
+                },
+            }),
+        );
 
         // issue access token (30 days)
-        const accessToken = jwt.sign({ email, userId, fullName }, jwtSecret!, { expiresIn: "30d" });
-
+        const accessToken = jwt.sign({ email, fullName }, jwtSecret!, { expiresIn: "30d" });
         return {
-            statusCode: 201,
+            statusCode: 200,
             headers: {
                 "Access-Control-Allow-Origin": "*",
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({
-                message: `User: ${userId} ${service === "register" ? "created" : "logged"}`,
-                accessToken,
-            }),
+            body: JSON.stringify({ message: "user logged in", accessToken }),
         };
     } catch (err) {
         console.log(err);
