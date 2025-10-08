@@ -11,7 +11,6 @@
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.1.13",
-        "daisyui": "^5.1.25",
         "gsap": "^3.13.0",
         "igniteui-react-charts": "^19.2.3",
         "igniteui-react-core": "^19.2.3",

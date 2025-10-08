@@ -1,32 +1,11 @@
 import { useTradeStore } from "@/store/trade";
 import { useAuthStore } from "@/store/user";
+import { calculateMetrics } from "@/utils/trade-metrics";
 import { useEffect } from "react";
-
-export interface Position {
-    positionId: string;
-    symbol: string;
-    orderType: "ims" | "regular";
-    action: "buy" | "sell";
-    quantity: number;
-    price: number;
-    status: "open" | "closed";
-    timestamp: string;
-    closePrice?: number;
-    pnl?: number;
-    currentPrice?: number;
-}
-
-const calculateMetrics = (pos: Position) => {
-    if (!pos.currentPrice) return { pnl: 0, change: 0, changePercent: 0 };
-    const pnl = (pos.currentPrice - pos.price) * pos.quantity * (pos.action === "buy" ? 1 : -1);
-    const change = pos.currentPrice - pos.price;
-    const changePercent = (change / pos.price) * 100 * (pos.action === "buy" ? 1 : -1);
-    return { pnl, change, changePercent };
-};
 
 export default function Positions() {
     const { token } = useAuthStore();
-    const { positions, fetchPositions } = useTradeStore();
+    const { positions, fetchPositions, isFetching } = useTradeStore();
 
     useEffect(() => {
         fetchPositions(token!);
@@ -80,7 +59,16 @@ export default function Positions() {
                                 </tr>
                             );
                         })}
-                        {openPositions.length === 0 && (
+
+                        {openPositions.length === 0 && isFetching && (
+                            <tr>
+                                <td colSpan={7} className="py-4 text-center text-gray-500 animate-pulse">
+                                    loading...
+                                </td>
+                            </tr>
+                        )}
+
+                        {openPositions.length === 0 && !isFetching && (
                             <tr>
                                 <td colSpan={7} className="py-4 text-center text-gray-500">
                                     No open positions

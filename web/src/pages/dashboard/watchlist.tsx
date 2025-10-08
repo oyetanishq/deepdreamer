@@ -1,6 +1,6 @@
 import { useAuthStore } from "@/store/user";
-import { Loader, PackagePlus, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ListPlus, Loader, PackagePlus, Trash2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useWatchlistStore } from "@/store/watchlist";
 
 export default function WatchList() {
@@ -29,7 +29,9 @@ export default function WatchList() {
             watchlist.filter((_, idx) => idx != activeList)
         );
 
-    const addStock = async () => {
+    const handleAddStockForm = async (event: FormEvent) => {
+        event.preventDefault();
+
         if (symbol.length === 0) return alert("enter any stock symbol");
 
         watchlist[activeList].push({ symbol: symbol.toUpperCase() });
@@ -44,7 +46,7 @@ export default function WatchList() {
         );
 
     return (
-        <div className="flex-11 md:h-auto flex flex-col w-full md:max-w-md p-3 relative border-b md:border-b-0 md:border-r">
+        <div className="min-h-dvh md:h-auto flex flex-col w-full md:max-w-xs lg:max-w-md p-3 relative border-t md:border-t-0 md:border-r">
             {isFetching && (
                 <div className="absolute top-0 left-0 bottom-0 right-0 flex justify-center items-center gap-2 z-50 backdrop-blur-xs">
                     <Loader className="size-4 animate-spin" />
@@ -53,17 +55,16 @@ export default function WatchList() {
             )}
 
             {/* search bar */}
-            <div className="w-full">
-                <label className="input w-full outline-none!">
-                    <svg className="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                        <g strokeLinejoin="round" strokeLinecap="round" strokeWidth="2.5" fill="none" stroke="currentColor">
-                            <circle cx="11" cy="11" r="8"></circle>
-                            <path d="m21 21-4.3-4.3"></path>
-                        </g>
-                    </svg>
-                    <input type="search" className="grow uppercase" placeholder="NIFTYBEES.BO" value={symbol} onChange={(e) => setSymbol(e.target.value)} />
-                </label>
-            </div>
+            <form
+                onSubmit={handleAddStockForm}
+                className="relative bg-light-white border-1 border-background-dark text-dark-green uppercase flex gap-1 lg:gap-2 justify-start items-center py-2.5 px-4 w-full text-xl outline-none shadow-[4px_4px_0px_#00000020] focus-within:border-background-dark focus-within:shadow-[0_0_0_2px_#588157]"
+            >
+                <label className="block text-xl text-dark-green">SYMBOL:</label>
+                <input className="outline-none uppercase flex-1" minLength={1} maxLength={100} value={symbol} onChange={(e) => setSymbol(e.target.value)} placeholder="TATAPOWER.BO" type="text" />
+                <button type="submit" className="absolute right-0 top-0 h-full aspect-square flex justify-center items-center hover:animate-pulse cursor-pointer">
+                    <ListPlus className="text-dark-green size-5" />
+                </button>
+            </form>
 
             {/* watchlist */}
             <div className="flex-1 flex flex-col w-full py-3">
@@ -74,27 +75,27 @@ export default function WatchList() {
                     </button>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="table table-zebra">
+                    <table className="w-full table-auto">
                         <thead>
-                            <tr className="flex">
-                                <th className="flex-1">SYMBOL</th>
-                                <th className="w-28 text-right">CHANGE</th>
-                                <th className="w-28 text-right">CHANGE %</th>
-                                <th className="w-28 text-right">LTP</th>
-                                <th className="w-28 text-right"></th>
+                            <tr className="flex border-b-2 border-background-dark uppercase text-dark-green">
+                                <th className="flex-1 py-2 px-2">SYMBOL</th>
+                                <th className="w-28 py-2 px-2 text-right">CHANGE</th>
+                                <th className="w-28 py-2 px-2 text-right">CHANGE %</th>
+                                <th className="w-28 py-2 px-2 text-right">LTP</th>
+                                <th className="w-28 py-2 px-2 text-right">ACTIONS</th>
                             </tr>
                         </thead>
                         <tbody>
                             {watchlist.length > activeList &&
                                 watchlist[activeList].map(
-                                    (stocks, index) =>
-                                        stocks.regularMarketPrice && (
-                                            <tr className="flex" key={`list:stocks:${stocks.symbol}:${index}`}>
-                                                <td className={`flex-1 ${stocks.regularMarketChangePercent! < 0 ? "text-red-800" : "text-green-800"}`}>{stocks.symbol}</td>
-                                                <td className="w-28 text-right">{stocks.regularMarketChange}</td>
-                                                <td className="w-28 text-right">{stocks.regularMarketChangePercent}</td>
-                                                <td className={`w-28 text-right ${stocks.regularMarketChangePercent! < 0 ? "text-red-800" : "text-green-800"}`}>{stocks.regularMarketPrice}</td>
-                                                <td className="w-28 text-right">
+                                    (stock, index) =>
+                                        stock.regularMarketPrice !== undefined && (
+                                            <tr className="flex items-center border-b border-background-dark hover:bg-gray-100 transition-colors" key={`list:stocks:${stock.symbol}:${index}`}>
+                                                <td className={`flex-1 py-2 px-2 font-semibold ${stock.regularMarketChangePercent! < 0 ? "text-red-800" : "text-green-800"}`}>{stock.symbol}</td>
+                                                <td className="w-28 py-2 px-2 text-right">{stock.regularMarketChange?.toFixed(2)}</td>
+                                                <td className="w-28 py-2 px-2 text-right">{stock.regularMarketChangePercent?.toFixed(2)}%</td>
+                                                <td className={`w-28 py-2 px-2 text-right font-bold ${stock.regularMarketChangePercent! < 0 ? "text-red-800" : "text-green-800"}`}>{stock.regularMarketPrice?.toFixed(2)}</td>
+                                                <td className="w-28 py-2 px-2 text-right">
                                                     <button className="hover:animate-pulse cursor-pointer" onClick={async () => await deleteStock(index)} disabled={isUpdating}>
                                                         <Trash2 className="opacity-80 size-3" />
                                                     </button>
@@ -104,11 +105,6 @@ export default function WatchList() {
                                 )}
                         </tbody>
                     </table>
-                </div>
-                <div className="pt-4 w-full flex justify-center items-center">
-                    <span className="underline underline-offset-2 cursor-pointer hover:animate-pulse" onClick={addStock}>
-                        add stocks
-                    </span>
                 </div>
             </div>
 

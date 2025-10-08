@@ -2,6 +2,7 @@ import WatchList from "@/pages/dashboard/watchlist";
 import { useAuthStore } from "@/store/user";
 import { Noise } from "@/components/noise";
 import Header from "@/components/header";
+import Profile from "@/pages/dashboard/profile";
 
 export default function Dashboard() {
     const { user } = useAuthStore();
@@ -14,9 +15,9 @@ export default function Dashboard() {
             <Header />
 
             {/* main section */}
-            <main className="flex flex-1 flex-col md:flex-row">
+            <main className="flex flex-1 flex-col-reverse md:flex-row">
                 <WatchList />
-                <div className="flex-1 md:h-auto w-full flex"></div>
+                <Profile />
             </main>
 
             {/* noise in page */}
