@@ -1,3 +1,5 @@
+import { useTradeStore } from "@/store/trade";
+import { useAuthStore } from "@/store/user";
 import { Loader } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -6,21 +8,16 @@ export interface MakeTradeParams {
 }
 
 export default function MakeTrade({ symbol }: MakeTradeParams) {
-    const [loading, setLoading] = useState(false);
+    const { token } = useAuthStore();
+    const { createOrder, isUpdating, error } = useTradeStore();
     const [orderType, setOrderType] = useState<"ims" | "regular">("regular");
-    const [orderAction, setOrderAction] = useState<"buy" | "sell">("buy");
+    const [action, setAction] = useState<"buy" | "sell">("buy");
     const [quantity, setQuantity] = useState(0);
 
     const handleTrade = async (event: FormEvent) => {
         event.preventDefault();
 
-        try {
-            setLoading(true);
-        } catch (err) {
-            alert((err as Error).message);
-        } finally {
-            setLoading(false);
-        }
+        await createOrder(token!, { symbol, quantity, action, orderType });
     };
 
     return (
@@ -28,16 +25,10 @@ export default function MakeTrade({ symbol }: MakeTradeParams) {
             <div className="flex gap-2 justify-start items-center px-4 w-full">
                 <label className="text-xl text-dark-green max-w-24 w-full py-1">ACTION:</label>
                 <div className="flex border p-1 flex-1 h-full bg-retro-green rounded">
-                    <div
-                        onClick={() => setOrderAction("buy")}
-                        className={`h-full w-1/2 flex justify-center items-center uppercase cursor-pointer duration-300 hover:animate-pulse ${orderAction === "buy" && "rounded border-retro-green border bg-background-dark text-light-white"}`}
-                    >
+                    <div onClick={() => setAction("buy")} className={`h-full w-1/2 flex justify-center items-center uppercase cursor-pointer duration-300 hover:animate-pulse ${action === "buy" && "rounded border-retro-green border bg-background-dark text-light-white"}`}>
                         buy
                     </div>
-                    <div
-                        onClick={() => setOrderAction("sell")}
-                        className={`h-full w-1/2 flex justify-center items-center uppercase cursor-pointer duration-300 hover:animate-pulse ${orderAction === "sell" && "rounded border-retro-green border bg-background-dark text-light-white"}`}
-                    >
+                    <div onClick={() => setAction("sell")} className={`h-full w-1/2 flex justify-center items-center uppercase cursor-pointer duration-300 hover:animate-pulse ${action === "sell" && "rounded border-retro-green border bg-background-dark text-light-white"}`}>
                         sell
                     </div>
                 </div>
@@ -63,12 +54,15 @@ export default function MakeTrade({ symbol }: MakeTradeParams) {
                 </div>
             </div>
 
+            {error && <span className="flex flex-1 justify-center items-center text-red-800">error: {error}</span>}
+
             <div className="px-4 py-2 pr-5 w-full">
                 <button
                     className="w-full flex justify-center items-center bg-retro-green text-dark-green border-1 border-background-dark p-1 text-xl uppercase cursor-pointer shadow-retro-hover transition-all duration-100 ease-in-out hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-retro active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0px_0px_0px_#00000040]"
                     type="submit"
+                    disabled={isUpdating}
                 >
-                    {loading ? <Loader className="size-5 animate-spin" /> : "Execute order"}
+                    {isUpdating ? <Loader className="size-5 animate-spin" /> : "Execute order"}
                 </button>
             </div>
         </form>
