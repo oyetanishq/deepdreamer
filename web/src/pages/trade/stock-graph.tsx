@@ -46,6 +46,8 @@ export default function StockGraph({ symbol, startdate, enddate, interval }: Sto
                 overlayBrushes="rgba(5, 138, 0, 0.17)"
                 overlayOutlines="rgba(5, 138, 0, 0.4)"
                 overlayThickness={1}
+                isToolbarVisible={true}
+                rangeSelectorOptions={[] as any}
                 thickness={1}
                 chartTitle={symbol.toUpperCase()}
                 subtitle={`Between ${startdate.getDate()} ${MONTHS[startdate.getMonth()]} ${startdate.getFullYear()} to ${enddate.getDate()} ${MONTHS[enddate.getMonth()]}  ${enddate.getFullYear()}`}

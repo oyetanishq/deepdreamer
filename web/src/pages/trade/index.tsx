@@ -2,6 +2,8 @@ import Header from "@/components/header";
 import StockGraph from "@/pages/trade/stock-graph";
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import MakeTrade from "./make-trade";
+import Positions from "./positions";
 
 export default function Trade() {
     const [symbol, setSymbol] = useState("tatapower.ns");
@@ -19,10 +21,6 @@ export default function Trade() {
         setSymbol(symbolInput);
     };
 
-    const handleTrade = async (event: FormEvent) => {
-        event.preventDefault();
-    };
-
     return (
         <div className="flex flex-1 flex-col relative w-full text-text-light font-display">
             {/* header */}
@@ -31,12 +29,12 @@ export default function Trade() {
             {/* main body */}
             <main className="flex flex-1 flex-col lg:flex-row">
                 {/* left side & stock graph */}
-                <div className="flex-2 flex lg:h-auto border-b lg:border-b-0 lg:border-r-2 w-full p-1 lg:p-2">
+                <div className="min-h-[80dvh] flex lg:h-auto border-b lg:border-b-0 lg:border-r-2 w-full p-1 lg:p-2">
                     <StockGraph symbol={symbol} enddate={date.enddate} startdate={date.startdate} />
                 </div>
 
                 {/* right side & symbol change options, and trade */}
-                <div className="flex-1 flex flex-col gap-1 lg:gap-2 lg:h-auto w-full lg:max-w-md p-1 lg:p-2">
+                <div className="flex flex-col gap-1 lg:gap-2 lg:h-auto w-full lg:max-w-md p-1 lg:p-2">
                     {/* stock graph options */}
                     <form onSubmit={handleNewSymbol} className="gap-1 lg:gap-2 flex flex-col">
                         <div className="relative bg-light-white border-1 lg:border-2 border-background-dark text-dark-green uppercase flex gap-1 lg:gap-2 justify-start items-center py-2.5 px-4 w-full text-xl outline-none shadow-[4px_4px_0px_#00000020] focus-within:border-background-dark focus-within:shadow-[0_0_0_2px_#588157]">
@@ -60,7 +58,10 @@ export default function Trade() {
                     </form>
 
                     {/* trade options */}
-                    <form onSubmit={handleTrade} className="border flex-1 w-full"></form>
+                    <MakeTrade symbol={symbol} />
+
+                    {/* current trade positions */}
+                    <Positions />
                 </div>
             </main>
         </div>
