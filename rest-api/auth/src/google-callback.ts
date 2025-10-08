@@ -69,7 +69,7 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
 
         // issue access token (30 days)
         const accessToken = jwt.sign({ email, fullName: name }, jwtSecret!, { expiresIn: "30d" });
-        const Location = `${stage === "prod" ? "https://octotokens.tanishqsingh.com" : "http://localhost:5173"}/google-verification/${accessToken}`;
+        const Location = `${stage === "prod" ? "https://deepdreamer.tanishqsingh.com" : "http://localhost:5173"}/google-verification/${accessToken}`;
 
         return {
             statusCode: 302,
