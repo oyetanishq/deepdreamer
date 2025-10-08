@@ -16,6 +16,7 @@ export default function Dashboard() {
             {/* main section */}
             <main className="flex flex-1 flex-col md:flex-row">
                 <WatchList />
+                <div className="flex-1 md:h-auto w-full flex"></div>
             </main>
 
             {/* noise in page */}

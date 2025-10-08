@@ -4,14 +4,21 @@ import "./global.css";
 
 import { BrowserRouter, Route, Routes } from "react-router";
 
-// pages
+// home
 import Home from "@/pages/home";
 
+// authentication
 import Authentication from "@/pages/authentication";
 import AccountVerification from "@/pages/authentication/account-verification";
 import GoogleVerification from "@/pages/authentication/google-verification";
 
+// dashboard
 import Dashboard from "@/pages/dashboard";
+
+// trade
+import Trade from "@/pages/trade";
+
+// utils
 import { ProtectedRoute } from "@/components/protected";
 import NotFound from "./pages/not-found";
 
@@ -30,6 +37,9 @@ const App = () => {
 
                     {/* your account dashboard */}
                     <Route path="/dashboard" element={<ProtectedRoute children={<Dashboard />} />} />
+
+                    {/* trade */}
+                    <Route path="/trade" element={<ProtectedRoute children={<Trade />} />} />
 
                     {/* not found page */}
                     <Route path="*" element={<NotFound />} />
