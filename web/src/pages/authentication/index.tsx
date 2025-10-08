@@ -52,7 +52,10 @@ export default function Authentication() {
                             setToken(res["accessToken"]);
                             navigate("/dashboard");
                         }
-                    } else setError(res["error"]);
+                    } else {
+                        if (res["error"] == "data and hash arguments required") setError("google login found on this email");
+                        else setError(res["error"]);
+                    }
                 });
         } catch (error) {
             setError((error as Error).message);
