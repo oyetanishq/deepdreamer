@@ -20,7 +20,7 @@ import OrderHistory from "@/pages/order-history";
 import Trade from "@/pages/trade";
 
 // backtest
-import BackTest from "./pages/backtest";
+import BackTest from "@/pages/backtest";
 
 // utils
 import { ProtectedRoute } from "@/components/protected";
