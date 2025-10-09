@@ -15,6 +15,8 @@
 - backtest those custom algorithms on any stock, any interval
 - different indicators given for creating trading algorithms
 
+<img width="1566" height="1018" alt="image" src="https://github.com/user-attachments/assets/8452dc4a-a6a4-44d7-8ffa-19749fea52ff" />
+
 ### Technologies User
 - Frontend: react, vite, tailwindcss, zustand
 - Backend: AWS - api gateway, lambda, dynamodb, sam
