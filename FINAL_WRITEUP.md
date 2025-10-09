@@ -11,6 +11,9 @@
 - make trade (intraday market squareoff-ims, regular)
 - market analysis - with different indicators on real historical data
 - simulate real trading experience
+- create trading algorithms
+- backtest those custom algorithms on any stock, any interval
+- different indicators given for creating trading algorithms
 
 ### Innovation Layer feature
 - not implemented
