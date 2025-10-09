@@ -19,6 +19,9 @@ import OrderHistory from "@/pages/order-history";
 // trade
 import Trade from "@/pages/trade";
 
+// backtest
+import BackTest from "./pages/backtest";
+
 // utils
 import { ProtectedRoute } from "@/components/protected";
 import NotFound from "@/pages/not-found";
@@ -42,6 +45,9 @@ const App = () => {
 
                     {/* trade */}
                     <Route path="/trade" element={<ProtectedRoute children={<Trade />} />} />
+
+                    {/* backtest */}
+                    <Route path="/backtest" element={<ProtectedRoute children={<BackTest />} />} />
 
                     {/* not found page */}
                     <Route path="*" element={<NotFound />} />

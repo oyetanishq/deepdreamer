@@ -27,7 +27,7 @@ export default function Profile() {
             {/* header */}
             <Header />
 
-            <main className="flex flex-1 flex-col p-3 md:p-6">
+            <main className="flex flex-1 w-full flex-col p-3 md:p-6">
                 <div className="mb-3">
                     <div className="text-2xl font-bold">{user.fullName}</div>
                     <div className="text-sm font-light text-background-dark/70 lowercase pl-5">{user.email}</div>

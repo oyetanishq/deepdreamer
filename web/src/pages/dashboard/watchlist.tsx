@@ -46,7 +46,7 @@ export default function WatchList() {
         );
 
     return (
-        <div className="min-h-dvh md:h-auto flex flex-col w-full md:max-w-xs lg:max-w-md p-3 relative border-t md:border-t-0 md:border-r">
+        <div className="h-auto flex flex-col min-w-dvw md:min-w-0 md:max-w-xs lg:max-w-md p-3 relative border-t md:border-t-0 md:border-r">
             {isFetching && (
                 <div className="absolute top-0 left-0 bottom-0 right-0 flex justify-center items-center gap-2 z-50 backdrop-blur-xs">
                     <Loader className="size-4 animate-spin" />

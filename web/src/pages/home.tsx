@@ -12,7 +12,7 @@ export default function Home() {
             <Header />
 
             {/* main body */}
-            <main className="flex flex-1 flex-col">
+            <main className="flex flex-1 flex-col w-full">
                 {/* section 1 */}
                 <section className="flex min-h-[60vh] w-full items-center justify-center border-b-3 border-dark-green bg-retro-green">
                     <div className="container mx-auto px-4 text-center">
@@ -155,7 +155,7 @@ export default function Home() {
             </main>
 
             {/* footer */}
-            <footer className="border-t-3 border-dark-green bg-background-light">
+            <footer className="border-t-3 border-dark-green w-full bg-background-light">
                 <div className="container mx-auto px-4 py-10">
                     <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
                         {/* links */}

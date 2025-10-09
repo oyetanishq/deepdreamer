@@ -3,6 +3,7 @@ import { useAuthStore } from "@/store/user";
 import { Noise } from "@/components/noise";
 import Header from "@/components/header";
 import Profile from "@/pages/dashboard/profile";
+import HorizontalScroll from "@/components/horizontal-scroll";
 
 export default function Dashboard() {
     const { user } = useAuthStore();
@@ -15,9 +16,8 @@ export default function Dashboard() {
             <Header />
 
             {/* main section */}
-            <main className="flex flex-1 flex-col-reverse md:flex-row">
-                <WatchList />
-                <Profile />
+            <main className="flex-1 flex flex-col w-full h-full overflow-y-hidden">
+                <HorizontalScroll items={[<WatchList />, <Profile />]} names={["watchlist", "holdings"]} />
             </main>
 
             {/* noise in page */}

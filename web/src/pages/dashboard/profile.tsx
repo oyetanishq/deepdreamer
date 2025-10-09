@@ -32,7 +32,7 @@ export default function Profile() {
     const totalPnLColor = totalPnL >= 0 ? "text-green-600" : "text-red-600";
 
     return (
-        <div className="md:h-auto w-full flex flex-col gap-4 p-3 md:p-6 uppercase text-dark-green">
+        <div className="md:h-auto min-w-dvw md:min-w-0 w-full flex flex-col gap-4 p-3 md:p-6 uppercase text-dark-green">
             <div>
                 <div className="text-2xl font-bold">{user.fullName}</div>
                 <div className="text-sm font-light text-background-dark/70 lowercase pl-5">{user.email}</div>
