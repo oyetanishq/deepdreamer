@@ -81,7 +81,7 @@ export default function CodeRunner({ code }: CodeRunnerParams) {
     };
 
     return (
-        <div className="h-auto min-w-dvw lg:min-w-0 p-3 md:p-6 flex flex-col gap-5">
+        <div className="h-auto min-w-dvw lg:min-w-sm p-3 md:p-6 flex flex-col gap-5">
             {/* stock options */}
             <form onSubmit={handleNewSymbol} className="gap-1 lg:gap-2 flex flex-col">
                 <div className="relative bg-light-white border-1 lg:border-2 border-background-dark text-dark-green uppercase flex gap-1 lg:gap-2 justify-start items-center py-2.5 px-4 w-full text-xl outline-none shadow-[4px_4px_0px_#00000020] focus-within:border-background-dark focus-within:shadow-[0_0_0_2px_#588157]">

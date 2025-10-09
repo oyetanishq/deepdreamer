@@ -77,10 +77,10 @@ export default function Authentication() {
     };
 
     return (
-        <main className="flex flex-1 flex-col relative w-full text-text-light font-display">
+        <div className="flex flex-1 flex-col relative w-full text-text-light font-display">
             <Header />
 
-            <div className="flex h-full grow flex-col w-full justify-center items-center px-3">
+            <main className="flex-1 overflow-y-hidden flex h-full grow flex-col w-full justify-center items-center px-3">
                 <div className="w-full max-w-lg bg-light-white border-4 border-background-dark shadow-retro p-5 md:p-8">
                     {/* Heading Section */}
                     <div className="text-center mb-5">
@@ -90,10 +90,20 @@ export default function Authentication() {
                     <div className="space-y-6">
                         {/* Login/Register Toggle Buttons */}
                         <div className="flex border-b-2 border-background-dark">
-                            <button onClick={switchToRegister} className={`cursor-pointer flex-1 py-2 text-xl uppercase focus:outline-none transition-colors duration-300 ${!isLogin ? "bg-background-dark text-light-white" : "bg-light-white text-background-dark"}`}>
+                            <button
+                                onClick={switchToRegister}
+                                className={`cursor-pointer flex-1 py-2 text-xl uppercase focus:outline-none transition-colors duration-300 ${
+                                    !isLogin ? "bg-background-dark text-light-white" : "bg-light-white text-background-dark"
+                                }`}
+                            >
                                 Register
                             </button>
-                            <button onClick={switchToLogin} className={`cursor-pointer flex-1 py-2 text-xl uppercase focus:outline-none transition-colors duration-300 ${isLogin ? "bg-background-dark text-light-white" : "bg-light-white text-background-dark"}`}>
+                            <button
+                                onClick={switchToLogin}
+                                className={`cursor-pointer flex-1 py-2 text-xl uppercase focus:outline-none transition-colors duration-300 ${
+                                    isLogin ? "bg-background-dark text-light-white" : "bg-light-white text-background-dark"
+                                }`}
+                            >
                                 Login
                             </button>
                         </div>
@@ -214,14 +224,20 @@ export default function Authentication() {
                             type="button"
                             onClick={handleGoogle}
                         >
-                            {isLoading ? <Loader className="size-5 animate-spin" /> : isLogin ? "Login with google" : "register with google"}
+                            {isLoading ? (
+                                <Loader className="size-5 animate-spin" />
+                            ) : isLogin ? (
+                                "Login with google"
+                            ) : (
+                                "register with google"
+                            )}
                             {!isLoading && <img src="/google-icon.png" alt="google icon" className="h-7" />}
                         </button>
                     </div>
                 </div>
-            </div>
+            </main>
 
             <Noise patternSize={250} patternScaleX={1} patternScaleY={1} patternRefreshInterval={4} patternAlpha={15} />
-        </main>
+        </div>
     );
 }
