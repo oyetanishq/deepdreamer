@@ -50,6 +50,8 @@ export const lambdaHandler = async (event: APIGatewayProxyEvent): Promise<APIGat
                     fullName,
                     password, // this is hashed password
                     createdAt: new Date().toISOString(),
+                    balance: 100000,
+                    positions: [],
                     watchlist: [[{ symbol: "TATAPOWER.NS" }, { symbol: "GOLDCASE.BO" }], [], [], [], []], // creating watchlist with two initial stocks
                 },
             }),
